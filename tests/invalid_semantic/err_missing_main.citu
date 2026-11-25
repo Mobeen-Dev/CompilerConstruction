@@ -1,0 +1,4 @@
+int32 helper(int32 x) shro
+    wapis x + 1 ;
+khatam
+// Error: missing main() function

@@ -1,0 +1,4 @@
+int32 main() shro
+    int32 x medalo 10 / ( 3 - 3 ) ; // Error: constant division by zero
+    wapis x ;
+khatam

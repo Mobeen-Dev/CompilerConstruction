@@ -1,0 +1,6 @@
+int32 main() shro
+    real d medalo 3.14 ;
+    float f ;
+    f medalo d ; // Error: narrowing conversion from real to float
+    wapis 0 ;
+khatam

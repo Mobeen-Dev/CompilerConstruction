@@ -3,12 +3,15 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <memory>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include "ast.hpp"
 #include "ast_printer.hpp"
 #include "error_reporter.hpp"
+#include "slr_parser.hpp"
+#include "semantic_analyzer.hpp"
 #include "citu_parser.hpp"
 
 extern FILE* yyin;
@@ -77,12 +80,31 @@ void print_help(const char* prog) {
               << "Options:\n"
               << "  --tokens                 Run lexer and emit token stream (to stdout or -o file)\n"
               << "  --ast                    Run parser and emit AST (to stdout or -o file)\n"
+              << "  --sym                    Run semantic analyzer and emit symbol table (.sym)\n"
               << "  --dump-tokens            Alias for --tokens\n"
               << "  --dump-ast               Alias for --ast\n"
+              << "  --dump-sym               Alias for --sym\n"
               << "  --json                   Format AST output as standard JSON\n"
+              << "  --slr-table              Print SLR(1) grammar, FIRST/FOLLOW, LR(0) states, and tables\n"
+              << "  --slr-trace              Print SLR(1) shift-reduce trace while parsing\n"
+              << "  --bison                  Use Bison LALR(1) parser instead of default SLR(1) parser\n"
               << "  -o, --output <file>      Specify destination output file\n"
               << "  -v, --verbose            Verbose diagnostic logging\n"
               << "  -h, --help               Display this help message\n";
+}
+
+static bool write_output_text(const std::string& content, const std::string& output_file) {
+    std::ofstream out_f(output_file);
+    if (!out_f.is_open()) {
+        std::cerr << "Error: Could not open output file '" << output_file << "' for writing.\n";
+        return false;
+    }
+    out_f << content;
+    if (!content.empty() && content.back() != '\n') {
+        out_f << "\n";
+    }
+    out_f.close();
+    return true;
 }
 
 int main(int argc, char* argv[]) {
@@ -96,6 +118,10 @@ int main(int argc, char* argv[]) {
     bool output_json = false;
     bool run_tokens_only = false;
     bool run_ast_output = false;
+    bool run_sym_output = false;
+    bool dump_slr_table = false;
+    bool slr_trace = false;
+    bool use_bison = false;
     bool verbose = false;
 
     for (int i = 1; i < argc; ++i) {
@@ -107,11 +133,22 @@ int main(int argc, char* argv[]) {
             run_tokens_only = true;
         } else if (arg == "--ast" || arg == "--dump-ast") {
             run_ast_output = true;
+        } else if (arg == "--sym" || arg == "--dump-sym") {
+            run_sym_output = true;
         } else if (arg == "--json") {
             output_json = true;
+        } else if (arg == "--slr-table") {
+            dump_slr_table = true;
+        } else if (arg == "--slr-trace") {
+            slr_trace = true;
+        } else if (arg == "--bison") {
+            use_bison = true;
         } else if (arg == "-o" || arg == "--output") {
             if (i + 1 < argc) {
                 output_file = argv[++i];
+            } else {
+                std::cerr << "Error: Missing filename after '" << arg << "'\n";
+                return 1;
             }
         } else if (arg == "-v" || arg == "--verbose") {
             verbose = true;
@@ -121,6 +158,17 @@ int main(int argc, char* argv[]) {
             std::cerr << "Error: Unknown command line option '" << arg << "'\n";
             return 1;
         }
+    }
+
+    if (dump_slr_table && source_file.empty()) {
+        SLR1Parser slr_parser;
+        std::string table_dump = slr_parser.dump_tables();
+        if (!output_file.empty()) {
+            if (!write_output_text(table_dump, output_file)) return 1;
+        } else {
+            std::cout << table_dump;
+        }
+        return slr_parser.has_conflicts() ? 1 : 0;
     }
 
     if (source_file.empty()) {
@@ -140,6 +188,7 @@ int main(int argc, char* argv[]) {
     src_stream.close();
 
     g_current_filename = source_file;
+    ErrorReporter::instance().clear();
     ErrorReporter::instance().set_file(source_file, file_content);
 
     FILE* fp = fopen(source_file.c_str(), "r");
@@ -169,6 +218,11 @@ int main(int argc, char* argv[]) {
                 token_out << "\t\t" << yytext;
             }
             token_out << "\n";
+
+            if ((tok == TOKEN_STRING_LITERAL || tok == TOKEN_IDENTIFIER) && yylval.str_val) {
+                std::free(yylval.str_val);
+                yylval.str_val = nullptr;
+            }
         }
 
         fclose(fp);
@@ -179,13 +233,7 @@ int main(int argc, char* argv[]) {
         }
 
         if (!output_file.empty()) {
-            std::ofstream out_f(output_file);
-            if (!out_f.is_open()) {
-                std::cerr << "Error: Could not open output file '" << output_file << "' for writing.\n";
-                return 1;
-            }
-            out_f << token_out.str();
-            out_f.close();
+            if (!write_output_text(token_out.str(), output_file)) return 1;
             if (verbose) {
                 std::cout << "[Citu Lexer] Token stream written to: " << output_file << "\n";
             }
@@ -195,43 +243,91 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-    // Mode 2: Parse and build AST
-    int parse_result = yyparse();
-    fclose(fp);
+    // Mode 2: Parse (SLR(1) default, or Bison with --bison)
+    std::unique_ptr<ProgramAST> program_ast;
+    if (use_bison) {
+        g_program_ast = nullptr;
+        int parse_result = yyparse();
+        fclose(fp);
+        program_ast.reset(g_program_ast);
+        g_program_ast = nullptr;
 
-    if (parse_result != 0 || ErrorReporter::instance().has_errors() || !g_program_ast) {
+        if (parse_result != 0 || ErrorReporter::instance().has_errors() || !program_ast) {
+            ErrorReporter::instance().print_diagnostics();
+            std::cerr << "\033[1;31m[Citu Compiler] Compilation failed with "
+                      << ErrorReporter::instance().get_error_count() << " error(s).\033[0m\n";
+            return 1;
+        }
+    } else {
+        SLR1Parser slr_parser;
+        if (dump_slr_table) {
+            std::cout << slr_parser.dump_tables() << "\n";
+        }
+
+        std::vector<SLRToken> tokens = SLR1Parser::lex_tokens_from_yyin();
+        fclose(fp);
+
+        if (ErrorReporter::instance().has_errors()) {
+            ErrorReporter::instance().print_diagnostics();
+            std::cerr << "\033[1;31m[Citu Compiler] Compilation failed with "
+                      << ErrorReporter::instance().get_error_count() << " error(s).\033[0m\n";
+            return 1;
+        }
+
+        program_ast = slr_parser.parse(tokens, slr_trace, &std::cout);
+        if (ErrorReporter::instance().has_errors() || !program_ast) {
+            ErrorReporter::instance().print_diagnostics();
+            std::cerr << "\033[1;31m[Citu Compiler] Compilation failed with "
+                      << ErrorReporter::instance().get_error_count() << " error(s).\033[0m\n";
+            return 1;
+        }
+    }
+
+    // Mode 3: Semantic Analysis
+    SemanticAnalyzer semantic_analyzer;
+    bool sem_ok = semantic_analyzer.analyze(program_ast.get());
+    if (!sem_ok || ErrorReporter::instance().has_errors()) {
         ErrorReporter::instance().print_diagnostics();
-        std::cerr << "\033[1;31m[Citu Compiler] Compilation failed with "
+        std::cerr << "\033[1;31m[Citu Compiler] Semantic analysis failed with "
                   << ErrorReporter::instance().get_error_count() << " error(s).\033[0m\n";
         return 1;
+    }
+
+    // Emit requested representation
+    if (run_sym_output) {
+        std::string sym_dump = semantic_analyzer.dump_symbol_table();
+        if (!output_file.empty()) {
+            if (!write_output_text(sym_dump, output_file)) return 1;
+            if (verbose) {
+                std::cout << "[Citu Semantic Analyzer] Symbol table written to: " << output_file << "\n";
+            }
+        } else {
+            std::cout << sym_dump;
+        }
+        return 0;
     }
 
     std::string ast_representation;
     if (output_json) {
         ASTJsonPrinter json_printer;
-        ast_representation = json_printer.print(g_program_ast);
+        ast_representation = json_printer.print(program_ast.get());
     } else {
         ASTTreePrinter tree_printer;
-        ast_representation = tree_printer.print(g_program_ast);
+        ast_representation = tree_printer.print(program_ast.get());
     }
 
     if (!output_file.empty()) {
-        std::ofstream out_f(output_file);
-        if (!out_f.is_open()) {
-            std::cerr << "Error: Could not open AST output file '" << output_file << "' for writing.\n";
-            return 1;
-        }
-        out_f << ast_representation << "\n";
-        out_f.close();
+        if (!write_output_text(ast_representation, output_file)) return 1;
         if (verbose) {
             std::cout << "[Citu Parser] AST representation written to: " << output_file << "\n";
         }
     } else if (run_ast_output) {
         std::cout << ast_representation << "\n";
     } else {
-        std::cout << "\033[1;32m[Citu Compiler] Success: '" << source_file << "' parsed without errors.\033[0m\n";
+        std::cout << "\033[1;32m[Citu Compiler] Success: '" << source_file
+                  << "' parsed (" << (use_bison ? "Bison" : "SLR-1")
+                  << ") and semantically analyzed without errors.\033[0m\n";
     }
 
-    delete g_program_ast;
     return 0;
 }

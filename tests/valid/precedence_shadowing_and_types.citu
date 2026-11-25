@@ -1,0 +1,47 @@
+int32 calc_precedence(int32 a, int32 b, int32 c) shro
+    int32 res medalo a + b * c - 10 / 2 % 3 ;
+    int32 left_sub medalo 10 - 3 - 2 ;
+    int32 cond medalo ( a + 1 < b * 2 ) && ( c == 5 ) || ! ( a = b ) ;
+    agar ( cond ) shro
+        wapis res + left_sub ;
+    magar
+        wapis +res - -left_sub ;
+    khatam
+khatam
+
+int32 main() shro
+    char ch medalo '\n' ;
+    int16 s16 medalo -120 ;
+    uint16 u16 medalo 500 ;
+    int32 i32 medalo s16 ;
+    uint32 u32 medalo 0x1000 ;
+    float f32 medalo 1.5e-2 ;
+    real x medalo 1.0 / 0.0000001 ;
+
+    // Lexical shadowing across nested blocks with distinct types
+    shro
+        int32 x medalo 42 ;
+        int32 loop_i medalo 0 ;
+        jabtak ( loop_i < 4 ) shro
+            char x medalo 'Z' ;
+            agar ( loop_i = 2 ) shro
+                dikhao(x) ;
+                nikal ;
+            khatam
+            loop_i medalo loop_i + 1 ;
+        khatam
+        dikhao(x) ;
+    khatam
+
+    // After khatam, outer 'real x' is restored and accepts floating-point assignment
+    x medalo f32 + 2.5e2 ;
+    i32 medalo u16 + ch ;
+    u32 medalo u32 + 1 ;
+    ;
+    dikhao(calc_precedence(i32, 10, 5)) ;
+    parho(i32) ;
+    dikhao(x) ;
+    dikhao(u32) ;
+
+    wapis 0 ;
+khatam

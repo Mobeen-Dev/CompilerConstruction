@@ -1,0 +1,6 @@
+int32 main() shro
+    float a medalo 5.5 ;
+    float b medalo 2.0 ;
+    float r medalo a % b ; // Error: modulo requires integer operands
+    wapis 0 ;
+khatam

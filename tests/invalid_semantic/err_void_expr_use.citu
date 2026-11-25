@@ -1,0 +1,8 @@
+void greet() shro
+    dikhao("hi") ;
+khatam
+
+int32 main() shro
+    int32 x medalo greet() ; // Error: void function cannot be used as value
+    wapis x ;
+khatam

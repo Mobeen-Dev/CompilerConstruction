@@ -1,0 +1,8 @@
+int32 compute(int32 a) shro
+    int32 a medalo 5 ; // Error: redeclares parameter 'a' in function scope
+    wapis a ;
+khatam
+
+int32 main() shro
+    wapis compute(1) ;
+khatam

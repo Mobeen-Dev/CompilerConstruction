@@ -1,0 +1,64 @@
+int32 g_counter medalo 0 ;
+
+int32 is_even(int32 n) shro
+    agar ( n == 0 ) shro
+        wapis 1 ;
+    magar
+        wapis is_odd(n - 1) ;
+    khatam
+khatam
+
+int32 is_odd(int32 n) shro
+    agar ( n == 0 ) shro
+        wapis 0 ;
+    magar
+        wapis is_even(n - 1) ;
+    khatam
+khatam
+
+real sum_unsized(int32 arr[], int32 len) shro
+    int32 i medalo 0 ;
+    float total medalo 0.0 ;
+    jabtak ( i < len ) shro
+        total medalo ( total + arr[i] ) ;
+        i medalo ( i + 1 ) ;
+    khatam
+    wapis total ;
+khatam
+
+void log_banner(char tag) shro
+    dikhao(tag) ;
+    wapis ;
+khatam
+
+int32 main() shro
+    int16 s medalo 5 ;
+    uint16 u16 medalo 12 ;
+    uint32 u32 medalo 100 ;
+    int32 wide_i medalo s ;
+    real wide_r medalo 2.5 ;
+    int32 arr[3] ;
+
+    s medalo ( s + 1 ) ;
+    u32 medalo u16 ;
+    u32 medalo ( u32 + 2 ) ;
+    wide_i medalo u16 ;
+
+    arr[0] medalo s ;
+    arr[1] medalo wide_i ;
+    arr[2] medalo is_even(4) ;
+
+    wide_r medalo sum_unsized(arr, 3) ;
+    g_counter medalo ( g_counter + 1 ) ;
+
+    shro
+        int32 wide_i medalo 99 ;
+        dikhao(wide_i) ;
+    khatam
+
+    log_banner('A') ;
+    parho(g_counter) ;
+    dikhao(wide_r) ;
+
+    wapis 0 ;
+khatam

@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 arr[4] ;
+    arr[4] medalo 10 ; // Error: constant index 4 out of bounds for size 4
+    wapis 0 ;
+khatam

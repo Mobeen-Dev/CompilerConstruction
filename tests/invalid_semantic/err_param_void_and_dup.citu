@@ -1,0 +1,7 @@
+int32 dup_params(int32 a, int32 a) shro
+    wapis a ;
+khatam
+
+int32 main() shro
+    wapis dup_params(1, 2) ;
+khatam

@@ -1,0 +1,7 @@
+int32 main() shro
+    shro
+        int32 inner_only medalo 10 ;
+    khatam
+    int32 y medalo inner_only ; // Error: inner_only out of scope after khatam
+    wapis y ;
+khatam

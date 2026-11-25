@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 arr[4] ;
+    dikhao(arr) ; // Error: array cannot be used without an index
+    wapis 0 ;
+khatam

@@ -1,0 +1,7 @@
+int32 main() shro
+    int32 x medalo 1 ;
+    agar ( x == 1 ) shro
+        nikal ; // Error: nikal outside jabtak loop
+    khatam
+    wapis 0 ;
+khatam

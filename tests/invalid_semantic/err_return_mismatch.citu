@@ -1,0 +1,8 @@
+void helper() shro
+    wapis 42 ; // Error: void function returning a value
+khatam
+
+int32 main() shro
+    helper() ;
+    wapis 0 ;
+khatam

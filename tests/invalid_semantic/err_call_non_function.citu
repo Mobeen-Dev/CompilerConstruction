@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 x medalo 5 ;
+    int32 y medalo x(10) ; // Error: calling variable as function
+    wapis y ;
+khatam

@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 x medalo 10 ;
+    y medalo x + 1 ; // Error: undeclared variable 'y'
+    wapis 0 ;
+khatam

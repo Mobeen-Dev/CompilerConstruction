@@ -1,0 +1,9 @@
+int32 collision() shro
+    wapis 1 ;
+khatam
+
+int32 collision medalo 5 ; // Error: global variable redeclares function
+
+int32 main() shro
+    wapis collision() ;
+khatam

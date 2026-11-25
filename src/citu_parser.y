@@ -200,17 +200,17 @@ parameter_list_nonempty
 parameter
     : type_specifier TOKEN_IDENTIFIER
         {
-            $$ = new Parameter{$1, $2, false, 0, current_loc()};
+            $$ = new Parameter{$1, $2, false, 0, current_loc(), false};
             free($1); free($2);
         }
     | type_specifier TOKEN_IDENTIFIER TOKEN_LBRACKET TOKEN_INT_LITERAL TOKEN_RBRACKET
         {
-            $$ = new Parameter{$1, $2, true, $4, current_loc()};
+            $$ = new Parameter{$1, $2, true, $4, current_loc(), false};
             free($1); free($2);
         }
     | type_specifier TOKEN_IDENTIFIER TOKEN_LBRACKET TOKEN_RBRACKET
         {
-            $$ = new Parameter{$1, $2, true, 0, current_loc()};
+            $$ = new Parameter{$1, $2, true, 0, current_loc(), true};
             free($1); free($2);
         }
     ;
@@ -434,7 +434,7 @@ literal
     : TOKEN_INT_LITERAL
         { $$ = new LiteralAST("int", std::to_string($1), current_loc()); }
     | TOKEN_FLOAT_LITERAL
-        { $$ = new LiteralAST("float", std::to_string($1), current_loc()); }
+        { $$ = new LiteralAST("float", std::to_string($1), $1, current_loc()); }
     | TOKEN_CHAR_LITERAL
         { $$ = new LiteralAST("char", std::string(1, $1), current_loc()); }
     | TOKEN_STRING_LITERAL

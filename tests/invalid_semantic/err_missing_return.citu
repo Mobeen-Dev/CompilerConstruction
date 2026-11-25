@@ -1,0 +1,10 @@
+int32 check(int32 x) shro
+    agar ( x > 0 ) shro
+        wapis 1 ;
+    khatam
+    // Error: missing return when condition is false
+khatam
+
+int32 main() shro
+    wapis check(1) ;
+khatam

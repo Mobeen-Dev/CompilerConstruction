@@ -1,0 +1,47 @@
+int32 g_comparisons medalo 0 ;
+int32 g_sorted[6] ;
+
+void print_report(int32 idx) shro
+    agar ( idx < 0 ) shro
+        dikhao("Element not found") ;
+        wapis ;
+    khatam
+    dikhao("Element found at index: ") ;
+    dikhao(idx) ;
+khatam
+
+int32 binary_search(int32 arr[], int32 low, int32 high, int32 target) shro
+    agar ( low > high ) shro
+        wapis -1 ;
+    magar
+        int32 mid medalo ( ( low + high ) / 2 ) ;
+        g_comparisons medalo ( g_comparisons + 1 ) ;
+
+        agar ( arr[mid] = target ) shro
+            wapis mid ;
+        magar
+            agar ( arr[mid] < target ) shro
+                wapis binary_search(arr, mid + 1, high, target) ;
+            magar
+                wapis binary_search(arr, low, mid - 1, target) ;
+            khatam
+        khatam
+    khatam
+khatam
+
+int32 main() shro
+    int32 pos ;
+    g_sorted[0] medalo 0x04 ;
+    g_sorted[1] medalo 0x08 ;
+    g_sorted[2] medalo 0x10 ;
+    g_sorted[3] medalo 0x17 ;
+    g_sorted[4] medalo 0x2A ;
+    g_sorted[5] medalo 0x40 ;
+
+    pos medalo binary_search(g_sorted, 0, 5, 0x2A) ;
+    print_report(pos) ;
+    dikhao("Comparisons: ") ;
+    dikhao(g_comparisons) ;
+
+    wapis 0 ;
+khatam

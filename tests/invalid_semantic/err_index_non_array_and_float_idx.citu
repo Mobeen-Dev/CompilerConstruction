@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 arr[4] ;
+    int32 v medalo arr[1.5] ; // Error: float used as array index
+    wapis v ;
+khatam

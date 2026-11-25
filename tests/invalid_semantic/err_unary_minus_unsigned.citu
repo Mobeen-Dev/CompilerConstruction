@@ -1,0 +1,5 @@
+int32 main() shro
+    uint32 u medalo 10 ;
+    uint32 neg medalo -u ; // Error: unary '-' on unsigned type
+    wapis 0 ;
+khatam

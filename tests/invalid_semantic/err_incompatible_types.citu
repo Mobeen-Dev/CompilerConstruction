@@ -1,0 +1,5 @@
+int32 main() shro
+    int32 x ;
+    x medalo "hello" ; // Error: cannot assign string literal to int32
+    wapis 0 ;
+khatam

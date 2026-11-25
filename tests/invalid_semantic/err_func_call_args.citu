@@ -1,0 +1,9 @@
+int32 sum_fixed(int32 arr[5], int32 n) shro
+    wapis arr[0] + n ;
+khatam
+
+int32 main() shro
+    int32 small[3] ;
+    int32 r medalo sum_fixed(small, 3) ; // Error: array size mismatch (3 vs 5)
+    wapis r ;
+khatam

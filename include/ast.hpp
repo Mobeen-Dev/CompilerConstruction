@@ -74,6 +74,7 @@ struct Parameter {
     bool is_array = false;
     int array_size = 0;
     SourceLocation location;
+    bool is_unsized = false;
 };
 
 // Program AST (Root)
@@ -269,9 +270,17 @@ class LiteralAST : public ExprNode {
 public:
     std::string literal_type; // "int", "float", "char", "string"
     std::string value;
+    bool has_numeric_float = false;
+    double numeric_float = 0.0;
 
     LiteralAST(std::string type, std::string val, SourceLocation loc)
         : literal_type(std::move(type)), value(std::move(val)) {
+        location = loc;
+    }
+
+    LiteralAST(std::string type, std::string val, double num_f, SourceLocation loc)
+        : literal_type(std::move(type)), value(std::move(val)),
+          has_numeric_float(true), numeric_float(num_f) {
         location = loc;
     }
 

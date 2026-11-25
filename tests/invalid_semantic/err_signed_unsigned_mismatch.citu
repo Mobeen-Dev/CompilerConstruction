@@ -1,0 +1,6 @@
+int32 main() shro
+    int32 s medalo 5 ;
+    uint32 u ;
+    u medalo s ; // Error: signed int32 cannot convert to uint32
+    wapis 0 ;
+khatam

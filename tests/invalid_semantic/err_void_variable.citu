@@ -1,0 +1,4 @@
+int32 main() shro
+    void bad ; // Error: variable cannot have void type
+    wapis 0 ;
+khatam
