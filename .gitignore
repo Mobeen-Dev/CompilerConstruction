@@ -1,5 +1,8 @@
 build/
 bin/
+test_outputs/
+examples/*.tac
+examples/*.sym
 *.o
 *.swp
 *~

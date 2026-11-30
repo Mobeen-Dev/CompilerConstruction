@@ -12,6 +12,9 @@
 #include "error_reporter.hpp"
 #include "slr_parser.hpp"
 #include "semantic_analyzer.hpp"
+#include "tac.hpp"
+#include "tac_generator.hpp"
+#include "tac_vm.hpp"
 #include "citu_parser.hpp"
 
 extern FILE* yyin;
@@ -81,9 +84,12 @@ void print_help(const char* prog) {
               << "  --tokens                 Run lexer and emit token stream (to stdout or -o file)\n"
               << "  --ast                    Run parser and emit AST (to stdout or -o file)\n"
               << "  --sym                    Run semantic analyzer and emit symbol table (.sym)\n"
+              << "  --tac                    Generate and emit Three-Address Code IR (.tac)\n"
+              << "  --run                    Execute generated Three-Address Code IR\n"
               << "  --dump-tokens            Alias for --tokens\n"
               << "  --dump-ast               Alias for --ast\n"
               << "  --dump-sym               Alias for --sym\n"
+              << "  --dump-tac               Alias for --tac\n"
               << "  --json                   Format AST output as standard JSON\n"
               << "  --slr-table              Print SLR(1) grammar, FIRST/FOLLOW, LR(0) states, and tables\n"
               << "  --slr-trace              Print SLR(1) shift-reduce trace while parsing\n"
@@ -119,6 +125,8 @@ int main(int argc, char* argv[]) {
     bool run_tokens_only = false;
     bool run_ast_output = false;
     bool run_sym_output = false;
+    bool run_tac_output = false;
+    bool run_tac_exec = false;
     bool dump_slr_table = false;
     bool slr_trace = false;
     bool use_bison = false;
@@ -135,6 +143,10 @@ int main(int argc, char* argv[]) {
             run_ast_output = true;
         } else if (arg == "--sym" || arg == "--dump-sym") {
             run_sym_output = true;
+        } else if (arg == "--tac" || arg == "--dump-tac") {
+            run_tac_output = true;
+        } else if (arg == "--run") {
+            run_tac_exec = true;
         } else if (arg == "--json") {
             output_json = true;
         } else if (arg == "--slr-table") {
@@ -293,7 +305,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Emit requested representation
+    // Emit requested representation / execute TAC
     if (run_sym_output) {
         std::string sym_dump = semantic_analyzer.dump_symbol_table();
         if (!output_file.empty()) {
@@ -303,6 +315,36 @@ int main(int argc, char* argv[]) {
             }
         } else {
             std::cout << sym_dump;
+        }
+        return 0;
+    }
+
+    if (run_tac_output || run_tac_exec) {
+        TACGenerator tac_gen;
+        TACProgram tac_prog = tac_gen.generate(program_ast.get());
+
+        if (run_tac_output) {
+            std::string tac_dump = tac_prog.dump();
+            if (!output_file.empty()) {
+                if (!write_output_text(tac_dump, output_file)) return 1;
+                if (verbose) {
+                    std::cout << "[Citu CodeGen 1] TAC IR written to: " << output_file << "\n";
+                }
+            } else {
+                std::cout << tac_dump;
+            }
+        }
+
+        if (run_tac_exec) {
+            TACVM vm;
+            TACRunResult res = vm.execute(tac_prog, std::cin, std::cout);
+            if (!res.success) {
+                std::cerr << "\033[1;31m[Citu TAC VM] " << res.error_message << "\033[0m\n";
+                return 1;
+            }
+            if (verbose) {
+                std::cout << "[Citu TAC VM] Program exited with code " << res.exit_code << "\n";
+            }
         }
         return 0;
     }

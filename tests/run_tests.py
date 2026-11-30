@@ -14,8 +14,8 @@ RESET = "\033[0m"
 BOLD = "\033[1m"
 
 
-def run_command(cmd):
-    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+def run_command(cmd, stdin_data=None):
+    result = subprocess.run(cmd, input=stdin_data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     return result.returncode, result.stdout, result.stderr
 
 
@@ -488,6 +488,64 @@ def main():
         rc, _, err = run_command([str(citu_bin), "--bison", str(root_dir / "tests" / "invalid_syntax" / "err_missing_semicolon.citu")])
         record(rc != 0 and "Compilation failed" in err,
                "CLI --bison rejects syntax error cleanly", "CLI --bison syntax error check failed")
+
+    # 8. Code Gen 1: TAC IR Generation & End-to-End Runtime Execution
+    print(f"\n{BOLD}8. Code Gen 1 (TAC IR & Runtime Execution Verification):{RESET}")
+    for f in example_files + valid_files:
+        rc, tac_out, err = run_command([str(citu_bin), "--tac", str(f)])
+        record(rc == 0 and "FUNC_BEGIN main" in tac_out and "FUNC_END main" in tac_out,
+               f"{f.name} --tac generated valid TAC IR",
+               f"{f.name} --tac failed", err.strip())
+
+    runtime_expectations = [
+        (root_dir / "examples" / "01_linear_search.citu", None,
+         ["Target element found at index:", "5"]),
+        (root_dir / "examples" / "02_factorial_fibonacci.citu", None,
+         ["Factorial of 5 is:", "120", "Approximation series sum:", "1.71667"]),
+        (root_dir / "examples" / "03_bubble_sort.citu", None,
+         ["Original array initialized.", "Array sorted successfully.", "11", "12", "22", "25", "34", "45", "64", "90"]),
+        (root_dir / "tests" / "valid" / "arrays_and_calls.citu", None, ["100"]),
+        (root_dir / "tests" / "valid" / "logical_ops.citu", None,
+         ["Both conditions met with &&", "At least one condition met with ||", "Inequality verified with !"]),
+        (root_dir / "tests" / "valid" / "nested_loops.citu", None, ["100"]),
+        (root_dir / "tests" / "valid" / "binary_search_and_globals.citu", None,
+         ["Element found at index:", "4", "Comparisons:", "2"]),
+        (root_dir / "tests" / "valid" / "precedence_shadowing_and_types.citu", "7\n",
+         ["Z", "42", "250.015", "4097"]),
+        (root_dir / "tests" / "valid" / "semantic_types_and_scoping.citu", "55\n",
+         ["99", "A", "19"]),
+    ]
+
+    for f, stdin_text, expected_lines in runtime_expectations:
+        rc, run_out, err = run_command([str(citu_bin), "--run", str(f)], stdin_data=stdin_text)
+        actual_lines = [line.strip() for line in run_out.strip().splitlines()]
+        ok_run = rc == 0 and all(exp.strip() in actual_lines for exp in expected_lines)
+        record(ok_run,
+               f"{f.name} --run produced expected output",
+               f"{f.name} --run output mismatch (rc={rc})",
+               f"actual={actual_lines}, err={err.strip()}")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        tac_out_file = tmp / "sample.tac"
+        rc, out, _ = run_command([str(citu_bin), "--tac", str(example_files[0]), "-v", "-o", str(tac_out_file)])
+        record(rc == 0 and tac_out_file.exists() and "[Citu CodeGen 1]" in out and "FUNC_BEGIN linear_search" in tac_out_file.read_text(),
+               "CLI --tac -v -o <file> wrote .tac file",
+               "CLI --tac -v -o <file> failed")
+
+        div0_prog = tmp / "rt_div0.citu"
+        div0_prog.write_text("int32 main() shro int32 d medalo 0 ; int32 x medalo 10 / d ; wapis x ; khatam")
+        rc, _, err = run_command([str(citu_bin), "--run", str(div0_prog)])
+        record(rc != 0 and "division by zero" in err,
+               "TAC VM runtime division-by-zero caught",
+               "TAC VM runtime div-by-zero check failed", err.strip())
+
+        oob_prog = tmp / "rt_oob.citu"
+        oob_prog.write_text("int32 main() shro int32 idx medalo 9 ; int32 a[3] ; a[idx] medalo 1 ; wapis 0 ; khatam")
+        rc, _, err = run_command([str(citu_bin), "--run", str(oob_prog)])
+        record(rc != 0 and "array index out of bounds" in err,
+               "TAC VM runtime out-of-bounds array access caught",
+               "TAC VM runtime OOB check failed", err.strip())
 
     # Summary
     print(f"\n{BOLD}{BLUE}================================================================={RESET}")
