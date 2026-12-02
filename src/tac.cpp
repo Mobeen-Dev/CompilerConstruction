@@ -48,10 +48,14 @@ void TACProgram::emit(TACOp op, const std::string& arg1,
     instructions.emplace_back(op, arg1, arg2, result);
 }
 
-std::string TACProgram::dump() const {
+std::string TACProgram::dump(bool optimized) const {
     std::ostringstream out;
     out << "# =========================================================================================\n";
-    out << "#                         CITU THREE-ADDRESS CODE (TAC) IR\n";
+    if (optimized) {
+        out << "#                    CITU OPTIMIZED THREE-ADDRESS CODE (.opt.tac)\n";
+    } else {
+        out << "#                         CITU THREE-ADDRESS CODE (TAC) IR\n";
+    }
     out << "# =========================================================================================\n";
 
     bool in_func = false;

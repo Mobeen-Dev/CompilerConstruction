@@ -68,7 +68,7 @@ public:
     void emit(TACOp op, const std::string& arg1 = "_",
               const std::string& arg2 = "_", const std::string& result = "_");
 
-    std::string dump() const;
+    std::string dump(bool optimized = false) const;
 };
 
 #endif // CITU_TAC_HPP

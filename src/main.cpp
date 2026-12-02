@@ -14,6 +14,7 @@
 #include "semantic_analyzer.hpp"
 #include "tac.hpp"
 #include "tac_generator.hpp"
+#include "tac_optimizer.hpp"
 #include "tac_vm.hpp"
 #include "citu_parser.hpp"
 
@@ -85,11 +86,14 @@ void print_help(const char* prog) {
               << "  --ast                    Run parser and emit AST (to stdout or -o file)\n"
               << "  --sym                    Run semantic analyzer and emit symbol table (.sym)\n"
               << "  --tac                    Generate and emit Three-Address Code IR (.tac)\n"
+              << "  --opt-tac                Generate and emit optimized TAC IR (.opt.tac)\n"
+              << "  --opt                    Apply Code Gen 2 optimizations (with --tac or --run)\n"
               << "  --run                    Execute generated Three-Address Code IR\n"
               << "  --dump-tokens            Alias for --tokens\n"
               << "  --dump-ast               Alias for --ast\n"
               << "  --dump-sym               Alias for --sym\n"
               << "  --dump-tac               Alias for --tac\n"
+              << "  --dump-opt-tac           Alias for --opt-tac\n"
               << "  --json                   Format AST output as standard JSON\n"
               << "  --slr-table              Print SLR(1) grammar, FIRST/FOLLOW, LR(0) states, and tables\n"
               << "  --slr-trace              Print SLR(1) shift-reduce trace while parsing\n"
@@ -127,6 +131,7 @@ int main(int argc, char* argv[]) {
     bool run_sym_output = false;
     bool run_tac_output = false;
     bool run_tac_exec = false;
+    bool run_optimize = false;
     bool dump_slr_table = false;
     bool slr_trace = false;
     bool use_bison = false;
@@ -145,6 +150,11 @@ int main(int argc, char* argv[]) {
             run_sym_output = true;
         } else if (arg == "--tac" || arg == "--dump-tac") {
             run_tac_output = true;
+        } else if (arg == "--opt-tac" || arg == "--dump-opt-tac") {
+            run_tac_output = true;
+            run_optimize = true;
+        } else if (arg == "--opt") {
+            run_optimize = true;
         } else if (arg == "--run") {
             run_tac_exec = true;
         } else if (arg == "--json") {
@@ -323,12 +333,31 @@ int main(int argc, char* argv[]) {
         TACGenerator tac_gen;
         TACProgram tac_prog = tac_gen.generate(program_ast.get());
 
+        if (run_optimize) {
+            TACOptimizer optimizer;
+            tac_prog = optimizer.optimize(tac_prog);
+            if (verbose) {
+                const auto& st = optimizer.get_stats();
+                std::cout << "[Citu CodeGen 2] Optimized TAC: " << st.original_count
+                          << " -> " << st.optimized_count << " instructions"
+                          << " (passes=" << st.iterations
+                          << ", folded=" << st.constants_folded
+                          << ", algebraic=" << st.algebraic_simplifications
+                          << ", prop=" << st.copies_propagated
+                          << ", coalesced=" << st.temps_coalesced
+                          << ", dead=" << st.dead_instructions_removed
+                          << ", jumps=" << st.jumps_simplified << ")\n";
+            }
+        }
+
         if (run_tac_output) {
-            std::string tac_dump = tac_prog.dump();
+            std::string tac_dump = tac_prog.dump(run_optimize);
             if (!output_file.empty()) {
                 if (!write_output_text(tac_dump, output_file)) return 1;
                 if (verbose) {
-                    std::cout << "[Citu CodeGen 1] TAC IR written to: " << output_file << "\n";
+                    std::cout << (run_optimize ? "[Citu CodeGen 2] Optimized TAC IR written to: "
+                                               : "[Citu CodeGen 1] TAC IR written to: ")
+                              << output_file << "\n";
                 }
             } else {
                 std::cout << tac_dump;

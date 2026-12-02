@@ -547,6 +547,81 @@ def main():
                "TAC VM runtime out-of-bounds array access caught",
                "TAC VM runtime OOB check failed", err.strip())
 
+    # 9. Code Gen 2: Safe TAC Optimization & Semantic Equivalence Verification
+    print(f"\n{BOLD}9. Code Gen 2 (TAC Optimization & Equivalence Verification):{RESET}")
+    for f, stdin_text, _ in runtime_expectations:
+        rc_tac, opt_tac_out, err_tac = run_command([str(citu_bin), "--opt-tac", str(f)])
+        record(rc_tac == 0 and "OPTIMIZED THREE-ADDRESS CODE (.opt.tac)" in opt_tac_out,
+               f"{f.name} --opt-tac generated .opt.tac",
+               f"{f.name} --opt-tac failed", err_tac.strip())
+
+        rc_unopt, out_unopt, _ = run_command([str(citu_bin), "--run", str(f)], stdin_data=stdin_text)
+        rc_opt, out_opt, err_opt = run_command([str(citu_bin), "--opt", "--run", str(f)], stdin_data=stdin_text)
+        record(rc_unopt == 0 and rc_opt == 0 and out_unopt == out_opt,
+               f"{f.name} --opt --run matches unoptimized --run byte-for-byte",
+               f"{f.name} --opt --run output mismatch", err_opt.strip())
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+
+        # Constant folding + algebraic identities + dead branch + unreachable code
+        fold_prog = tmp / "opt_fold.citu"
+        fold_prog.write_text("""
+            int32 main() shro
+                int32 a medalo 2 + 3 * 4 ;
+                int32 b medalo a * 1 + 0 ;
+                int32 c medalo b - b ;
+                int32 d medalo b * 0 ;
+                agar ( 1 ) shro
+                    dikhao(a + c + d) ;
+                magar
+                    dikhao(999) ;
+                khatam
+                wapis 0 ;
+                dikhao(888) ;
+            khatam
+        """)
+        rc_t, opt_t, _ = run_command([str(citu_bin), "--opt-tac", str(fold_prog)])
+        rc_r, opt_r, _ = run_command([str(citu_bin), "--opt", "--run", str(fold_prog)])
+        record(rc_t == 0 and rc_r == 0 and opt_r.strip() == "14" and
+               "999" not in opt_t and "888" not in opt_t and "MUL, 3, 4" not in opt_t,
+               "CodeGen 2 folded constants, algebraic identities, dead branch, and unreachable code",
+               "CodeGen 2 optimization folding check failed", opt_t)
+
+        # Safety: side-effecting CALL with unused return value must NOT be eliminated
+        side_prog = tmp / "opt_side_effect.citu"
+        side_prog.write_text("""
+            int32 g medalo 0 ;
+            int32 bump() shro
+                g medalo g + 1 ;
+                wapis g ;
+            khatam
+            int32 main() shro
+                bump() ;
+                bump() ;
+                dikhao(g) ;
+                wapis 0 ;
+            khatam
+        """)
+        rc_s, out_s, _ = run_command([str(citu_bin), "--opt", "--run", str(side_prog)])
+        record(rc_s == 0 and out_s.strip() == "2",
+               "CodeGen 2 preserves side-effecting CALL with unused return value",
+               "CodeGen 2 CALL preservation check failed", out_s)
+
+        # Safety: runtime div-by-zero must NOT be silently eliminated
+        div0_opt = tmp / "opt_div0.citu"
+        div0_opt.write_text("int32 main() shro int32 d medalo 0 ; int32 x medalo 10 / d ; dikhao(x) ; wapis 0 ; khatam")
+        rc_d, _, err_d = run_command([str(citu_bin), "--opt", "--run", str(div0_opt)])
+        record(rc_d != 0 and "division by zero" in err_d,
+               "CodeGen 2 preserves runtime division-by-zero trap",
+               "CodeGen 2 div-by-zero safety check failed", err_d.strip())
+
+        opt_out_file = tmp / "sample.opt.tac"
+        rc_o, out_o, _ = run_command([str(citu_bin), "--opt-tac", str(example_files[0]), "-v", "-o", str(opt_out_file)])
+        record(rc_o == 0 and opt_out_file.exists() and "[Citu CodeGen 2]" in out_o,
+               "CLI --opt-tac -v -o <file> wrote .opt.tac with stats",
+               "CLI --opt-tac -v -o <file> failed")
+
     # Summary
     print(f"\n{BOLD}{BLUE}================================================================={RESET}")
     print(f"{BOLD}Test Results Summary:{RESET}")
