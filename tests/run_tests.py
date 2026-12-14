@@ -556,10 +556,14 @@ def main():
                f"{f.name} --opt-tac failed", err_tac.strip())
 
         rc_unopt, out_unopt, _ = run_command([str(citu_bin), "--run", str(f)], stdin_data=stdin_text)
-        rc_opt, out_opt, err_opt = run_command([str(citu_bin), "--opt", "--run", str(f)], stdin_data=stdin_text)
+        rc_o1, out_o1, err_o1 = run_command([str(citu_bin), "-O1", "--run", str(f)], stdin_data=stdin_text)
+        rc_opt, out_opt, err_opt = run_command([str(citu_bin), "-O2", "--run", str(f)], stdin_data=stdin_text)
+        record(rc_unopt == 0 and rc_o1 == 0 and out_unopt == out_o1,
+               f"{f.name} -O1 --run matches unoptimized --run byte-for-byte",
+               f"{f.name} -O1 --run output mismatch", err_o1.strip())
         record(rc_unopt == 0 and rc_opt == 0 and out_unopt == out_opt,
-               f"{f.name} --opt --run matches unoptimized --run byte-for-byte",
-               f"{f.name} --opt --run output mismatch", err_opt.strip())
+               f"{f.name} -O2 --run matches unoptimized --run byte-for-byte",
+               f"{f.name} -O2 --run output mismatch", err_opt.strip())
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
@@ -618,9 +622,148 @@ def main():
 
         opt_out_file = tmp / "sample.opt.tac"
         rc_o, out_o, _ = run_command([str(citu_bin), "--opt-tac", str(example_files[0]), "-v", "-o", str(opt_out_file)])
-        record(rc_o == 0 and opt_out_file.exists() and "[Citu CodeGen 2]" in out_o,
-               "CLI --opt-tac -v -o <file> wrote .opt.tac with stats",
+        record(rc_o == 0 and opt_out_file.exists() and "[Citu Optimizer O2]" in out_o,
+               "CLI --opt-tac -v -o <file> wrote .opt.tac with O1/O2 stats",
                "CLI --opt-tac -v -o <file> failed")
+
+        # Optimizer 1: Local CSE & strength reduction (x * 2 -> x + x)
+        o1_prog = tmp / "o1_cse_strength.citu"
+        o1_prog.write_text("""
+            int32 compute(int32 a, int32 b) shro
+                int32 r1 medalo (a + b) * 2 ;
+                int32 r2 medalo (b + a) * 2 ;
+                wapis r1 + r2 ;
+            khatam
+            int32 main() shro
+                dikhao(compute(3, 4)) ;
+                wapis 0 ;
+            khatam
+        """)
+        rc_1t, out_1t, _ = run_command([str(citu_bin), "-O1", "--tac", "-v", str(o1_prog)])
+        rc_1r, out_1r, _ = run_command([str(citu_bin), "-O1", "--run", str(o1_prog)])
+        record(rc_1t == 0 and rc_1r == 0 and out_1r.strip() == "28" and
+               "cse=" in out_1t and "cse=0" not in out_1t and "MUL" not in out_1t,
+               "Optimizer 1 (-O1) performed commutative CSE and x*2 strength reduction",
+               "Optimizer 1 CSE/strength reduction check failed", out_1t)
+
+        # Optimizer 2: Global CFG constant propagation + liveness DCE
+        o2_global_prog = tmp / "o2_global_df.citu"
+        o2_global_prog.write_text("""
+            int32 test_df(int32 n) shro
+                int32 k medalo 10 ;
+                int32 unused medalo n + 5 ;
+                agar ( n > 0 ) shro
+                    unused medalo 1 ;
+                    wapis k + 5 ;
+                magar
+                    unused medalo 2 ;
+                    wapis k + 15 ;
+                khatam
+            khatam
+            int32 main() shro
+                dikhao(test_df(1)) ;
+                dikhao(test_df(0)) ;
+                wapis 0 ;
+            khatam
+        """)
+        rc_2t, out_2t, _ = run_command([str(citu_bin), "-O2", "--tac", "-v", str(o2_global_prog)])
+        rc_2r, out_2r, _ = run_command([str(citu_bin), "-O2", "--run", str(o2_global_prog)])
+        record(rc_2t == 0 and rc_2r == 0 and out_2r.strip().splitlines() == ["15", "25"] and
+               "g_const=0" not in out_2t and "g_dce=0" not in out_2t,
+               "Optimizer 2 (-O2) performed CFG global constant propagation and liveness DCE",
+               "Optimizer 2 global dataflow check failed", out_2t)
+
+        # Optimizer 2: Loop-Invariant Code Motion (LICM) with 0-trip and N-trip safety
+        o2_licm_prog = tmp / "o2_licm.citu"
+        o2_licm_prog.write_text("""
+            int32 loop_sum(int32 n, int32 a, int32 b, int32 c) shro
+                int32 i medalo 0 ;
+                int32 sum medalo 0 ;
+                int32 inv medalo 0 ;
+                jabtak ( i < n ) shro
+                    inv medalo (a * b) + c ;
+                    sum medalo sum + inv + i ;
+                    i medalo i + 1 ;
+                khatam
+                wapis sum ;
+            khatam
+            int32 main() shro
+                dikhao(loop_sum(4, 2, 3, 5)) ;
+                dikhao(loop_sum(0, 2, 3, 5)) ;
+                wapis 0 ;
+            khatam
+        """)
+        rc_lt, out_lt, _ = run_command([str(citu_bin), "-O2", "--tac", "-v", str(o2_licm_prog)])
+        rc_lu, out_lu, _ = run_command([str(citu_bin), "--run", str(o2_licm_prog)])
+        rc_lo, out_lo, _ = run_command([str(citu_bin), "-O2", "--run", str(o2_licm_prog)])
+        record(rc_lt == 0 and rc_lu == 0 and rc_lo == 0 and
+               out_lu == out_lo and out_lo.strip().splitlines() == ["50", "0"] and
+               "licm=0" not in out_lt and
+               out_lt.find("MUL, a, b") < out_lt.find("L_LOOP_START_"),
+               "Optimizer 2 (-O2) hoisted loop-invariant code (LICM) preserving 0-trip & N-trip semantics",
+               "Optimizer 2 LICM check failed", out_lt)
+
+    # 10. Phase 6: x86-64 Assembly Gen, Linker & Native Executable Verification
+    print(f"\n{BOLD}10. Phase 6 (x86-64 Assembly, Linker & Native Execution):{RESET}")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+
+        for idx_f, (f, stdin_text, _) in enumerate(runtime_expectations):
+            rc_asm, asm_out, err_asm = run_command([str(citu_bin), "--asm", str(f)])
+            record(rc_asm == 0 and ".section .text" in asm_out and ".globl main" in asm_out,
+                   f"{f.name} --asm generated x86-64 assembly",
+                   f"{f.name} --asm failed", err_asm.strip())
+
+            exe_unopt = tmp / f"bin_unopt_{idx_f}"
+            exe_opt = tmp / f"bin_opt_{idx_f}"
+
+            rc_e1, _, err_e1 = run_command([str(citu_bin), "--exe", str(f), "-o", str(exe_unopt)])
+            rc_e2, _, err_e2 = run_command([str(citu_bin), "-O2", "--exe", str(f), "-o", str(exe_opt)])
+            rc_vm, vm_out, _ = run_command([str(citu_bin), "--run", str(f)], stdin_data=stdin_text)
+
+            ok_native = False
+            detail = ""
+            if rc_e1 == 0 and rc_e2 == 0 and exe_unopt.exists() and exe_opt.exists():
+                rc_r1, nat_out1, nat_err1 = run_command([str(exe_unopt)], stdin_data=stdin_text)
+                rc_r2, nat_out2, nat_err2 = run_command([str(exe_opt)], stdin_data=stdin_text)
+                ok_native = (rc_r1 == 0 and rc_r2 == 0 and nat_out1 == vm_out and nat_out2 == vm_out)
+                if not ok_native:
+                    detail = f"r1={rc_r1}, r2={rc_r2}, vm={vm_out!r}, nat1={nat_out1!r}, nat2={nat_out2!r}, e={nat_err1}{nat_err2}"
+            else:
+                detail = f"link rc1={rc_e1} ({err_e1.strip()}), rc2={rc_e2} ({err_e2.strip()})"
+
+            record(ok_native,
+                   f"{f.name} native x86-64 binaries (unopt & -O2) match TAC VM output",
+                   f"{f.name} native executable parity failed", detail)
+
+        # Verify --asm -v -o <file>
+        asm_file = tmp / "sample.asm"
+        rc_af, out_af, _ = run_command([str(citu_bin), "--asm", str(example_files[0]), "-v", "-o", str(asm_file)])
+        record(rc_af == 0 and asm_file.exists() and "[Citu Backend]" in out_af,
+               "CLI --asm -v -o <file> wrote .asm file",
+               "CLI --asm -v -o <file> failed")
+
+        # Verify >6 arguments (stack-passed parameters on System V AMD64 ABI) + mixed float/int args
+        many_args_src = tmp / "many_args.citu"
+        many_args_src.write_text("""
+            int32 sum8(int32 a, int32 b, int32 c, int32 d, int32 e, int32 f, int32 g, int32 h) shro
+                wapis a + b + c + d + e + f + g + h ;
+            khatam
+            real mix_flt(int32 i, real r, float fl) shro
+                wapis i + r + fl ;
+            khatam
+            int32 main() shro
+                dikhao(sum8(1, 2, 3, 4, 5, 6, 7, 8)) ;
+                dikhao(mix_flt(10, 2.5, 1.5)) ;
+                wapis 0 ;
+            khatam
+        """)
+        many_exe = tmp / "many_args_exe"
+        rc_me, _, err_me = run_command([str(citu_bin), "-O2", "--exe", str(many_args_src), "-o", str(many_exe)])
+        rc_mr, out_mr, _ = run_command([str(many_exe)]) if rc_me == 0 else (1, "", err_me)
+        record(rc_me == 0 and rc_mr == 0 and out_mr.strip().splitlines() == ["36", "14"],
+               "System V AMD64 >6 stack params & mixed int/float/real native execution verified",
+               "System V AMD64 many-args native test failed", out_mr + err_me)
 
     # Summary
     print(f"\n{BOLD}{BLUE}================================================================={RESET}")

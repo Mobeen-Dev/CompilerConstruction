@@ -16,6 +16,7 @@
 #include "tac_generator.hpp"
 #include "tac_optimizer.hpp"
 #include "tac_vm.hpp"
+#include "x86_64_codegen.hpp"
 #include "citu_parser.hpp"
 
 extern FILE* yyin;
@@ -87,13 +88,18 @@ void print_help(const char* prog) {
               << "  --sym                    Run semantic analyzer and emit symbol table (.sym)\n"
               << "  --tac                    Generate and emit Three-Address Code IR (.tac)\n"
               << "  --opt-tac                Generate and emit optimized TAC IR (.opt.tac)\n"
-              << "  --opt                    Apply Code Gen 2 optimizations (with --tac or --run)\n"
+              << "  --asm                    Generate and emit GNU x86-64 assembly (.asm)\n"
+              << "  --exe, --compile         Assemble and link native executable binary (via gcc)\n"
+              << "  --opt                    Apply Optimizer 1 & 2 (-O2, default with --opt-tac)\n"
+              << "  -O1, --opt1              Apply Optimizer 1 only (local, CSE & peephole)\n"
+              << "  -O2, --opt2              Apply Optimizer 1 & 2 (global CFG, DCE, LICM)\n"
               << "  --run                    Execute generated Three-Address Code IR\n"
               << "  --dump-tokens            Alias for --tokens\n"
               << "  --dump-ast               Alias for --ast\n"
               << "  --dump-sym               Alias for --sym\n"
               << "  --dump-tac               Alias for --tac\n"
               << "  --dump-opt-tac           Alias for --opt-tac\n"
+              << "  --dump-asm               Alias for --asm\n"
               << "  --json                   Format AST output as standard JSON\n"
               << "  --slr-table              Print SLR(1) grammar, FIRST/FOLLOW, LR(0) states, and tables\n"
               << "  --slr-trace              Print SLR(1) shift-reduce trace while parsing\n"
@@ -131,7 +137,10 @@ int main(int argc, char* argv[]) {
     bool run_sym_output = false;
     bool run_tac_output = false;
     bool run_tac_exec = false;
+    bool run_asm_output = false;
+    bool run_exe_build = false;
     bool run_optimize = false;
+    OptLevel opt_level = OptLevel::O2;
     bool dump_slr_table = false;
     bool slr_trace = false;
     bool use_bison = false;
@@ -153,8 +162,18 @@ int main(int argc, char* argv[]) {
         } else if (arg == "--opt-tac" || arg == "--dump-opt-tac") {
             run_tac_output = true;
             run_optimize = true;
+        } else if (arg == "--asm" || arg == "--dump-asm") {
+            run_asm_output = true;
+        } else if (arg == "--exe" || arg == "--compile") {
+            run_exe_build = true;
         } else if (arg == "--opt") {
             run_optimize = true;
+        } else if (arg == "-O1" || arg == "--opt1") {
+            run_optimize = true;
+            opt_level = OptLevel::O1;
+        } else if (arg == "-O2" || arg == "--opt2") {
+            run_optimize = true;
+            opt_level = OptLevel::O2;
         } else if (arg == "--run") {
             run_tac_exec = true;
         } else if (arg == "--json") {
@@ -329,30 +348,35 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-    if (run_tac_output || run_tac_exec) {
+    if (run_tac_output || run_tac_exec || run_asm_output || run_exe_build) {
         TACGenerator tac_gen;
         TACProgram tac_prog = tac_gen.generate(program_ast.get());
 
         if (run_optimize) {
             TACOptimizer optimizer;
-            tac_prog = optimizer.optimize(tac_prog);
+            tac_prog = optimizer.optimize(tac_prog, opt_level);
             if (verbose) {
                 const auto& st = optimizer.get_stats();
-                std::cout << "[Citu CodeGen 2] Optimized TAC: " << st.original_count
-                          << " -> " << st.optimized_count << " instructions"
-                          << " (passes=" << st.iterations
-                          << ", folded=" << st.constants_folded
+                std::cout << "[Citu Optimizer O" << static_cast<int>(st.level)
+                          << "] TAC: " << st.original_count << " -> " << st.optimized_count
+                          << " instructions (passes=" << st.iterations
+                          << " | O1: folded=" << st.constants_folded
                           << ", algebraic=" << st.algebraic_simplifications
+                          << ", cse=" << st.local_cse_eliminated
                           << ", prop=" << st.copies_propagated
                           << ", coalesced=" << st.temps_coalesced
                           << ", dead=" << st.dead_instructions_removed
-                          << ", jumps=" << st.jumps_simplified << ")\n";
+                          << ", jumps=" << st.jumps_simplified
+                          << " | O2: g_const=" << st.global_const_propagated
+                          << ", g_dce=" << st.global_dce_removed
+                          << ", licm=" << st.licm_hoisted
+                          << ", j_thread=" << st.jumps_threaded << ")\n";
             }
         }
 
         if (run_tac_output) {
             std::string tac_dump = tac_prog.dump(run_optimize);
-            if (!output_file.empty()) {
+            if (!output_file.empty() && !run_asm_output && !run_exe_build) {
                 if (!write_output_text(tac_dump, output_file)) return 1;
                 if (verbose) {
                     std::cout << (run_optimize ? "[Citu CodeGen 2] Optimized TAC IR written to: "
@@ -361,6 +385,39 @@ int main(int argc, char* argv[]) {
                 }
             } else {
                 std::cout << tac_dump;
+            }
+        }
+
+        if (run_asm_output || run_exe_build) {
+            X86_64CodeGen codegen;
+            std::string asm_text = codegen.generate(tac_prog);
+
+            if (run_asm_output) {
+                if (!output_file.empty() && !run_exe_build) {
+                    if (!write_output_text(asm_text, output_file)) return 1;
+                    if (verbose) {
+                        std::cout << "[Citu Backend] x86-64 assembly written to: " << output_file << "\n";
+                    }
+                } else {
+                    std::cout << asm_text;
+                }
+            }
+
+            if (run_exe_build) {
+                std::string exe_path = output_file.empty() ? "a.out" : output_file;
+                std::string tmp_asm = exe_path + ".tmp_citu.s";
+                if (!write_output_text(asm_text, tmp_asm)) return 1;
+
+                std::string cmd = "gcc -x assembler \"" + tmp_asm + "\" -o \"" + exe_path + "\"";
+                int link_rc = std::system(cmd.c_str());
+                std::remove(tmp_asm.c_str());
+
+                if (link_rc != 0) {
+                    std::cerr << "\033[1;31m[Citu Linker] Assembly/linking failed (gcc exit "
+                              << link_rc << ").\033[0m\n";
+                    return 1;
+                }
+                std::cout << "\033[1;32m[Citu Linker] Built native executable: " << exe_path << "\033[0m\n";
             }
         }
 
