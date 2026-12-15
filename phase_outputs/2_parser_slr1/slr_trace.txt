@@ -1,0 +1,321 @@
+=== SLR(1) Shift-Reduce Parse Trace ===
+[   0] State=  0 Lookahead=         int32 ('int32') -> r3  (declaration_list -> ε)
+[   1] State=  2 Lookahead=         int32 ('int32') -> s4
+[   2] State=  4 Lookahead=    IDENTIFIER ('main') -> r7  (type_specifier -> int32)
+[   3] State= 12 Lookahead=    IDENTIFIER ('main') -> s15
+[   4] State= 15 Lookahead=             ( ('(') -> s17
+[   5] State= 17 Lookahead=             ) (')') -> r19  (parameter_list -> ε)
+[   6] State= 42 Lookahead=             ) (')') -> s67
+[   7] State= 67 Lookahead=          shro ('shro') -> s89
+[   8] State= 89 Lookahead=         int32 ('int32') -> r27  (statement_list -> ε)
+[   9] State= 98 Lookahead=         int32 ('int32') -> s4
+[  10] State=  4 Lookahead=    IDENTIFIER ('i') -> r7  (type_specifier -> int32)
+[  11] State=109 Lookahead=    IDENTIFIER ('i') -> s129
+[  12] State=129 Lookahead=        medalo ('medalo') -> s16
+[  13] State= 16 Lookahead=   INT_LITERAL ('1') -> s24
+[  14] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[  15] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[  16] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[  17] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[  18] State= 35 Lookahead=             ; (';') -> r63  (additive_expr -> multiplicative_expr)
+[  19] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[  20] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[  21] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[  22] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[  23] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[  24] State= 29 Lookahead=             ; (';') -> s52
+[  25] State= 52 Lookahead=         int32 ('int32') -> r16  (var_declaration -> type_specifier IDENTIFIER medalo expression ;)
+[  26] State=110 Lookahead=         int32 ('int32') -> r28  (statement -> var_declaration)
+[  27] State=112 Lookahead=         int32 ('int32') -> r26  (statement_list -> statement_list statement)
+[  28] State= 98 Lookahead=         int32 ('int32') -> s4
+[  29] State=  4 Lookahead=    IDENTIFIER ('sum') -> r7  (type_specifier -> int32)
+[  30] State=109 Lookahead=    IDENTIFIER ('sum') -> s129
+[  31] State=129 Lookahead=        medalo ('medalo') -> s16
+[  32] State= 16 Lookahead=   INT_LITERAL ('0') -> s24
+[  33] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[  34] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[  35] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[  36] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[  37] State= 35 Lookahead=             ; (';') -> r63  (additive_expr -> multiplicative_expr)
+[  38] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[  39] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[  40] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[  41] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[  42] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[  43] State= 29 Lookahead=             ; (';') -> s52
+[  44] State= 52 Lookahead=         int32 ('int32') -> r16  (var_declaration -> type_specifier IDENTIFIER medalo expression ;)
+[  45] State=110 Lookahead=         int32 ('int32') -> r28  (statement -> var_declaration)
+[  46] State=112 Lookahead=         int32 ('int32') -> r26  (statement_list -> statement_list statement)
+[  47] State= 98 Lookahead=         int32 ('int32') -> s4
+[  48] State=  4 Lookahead=    IDENTIFIER ('bonus') -> r7  (type_specifier -> int32)
+[  49] State=109 Lookahead=    IDENTIFIER ('bonus') -> s129
+[  50] State=129 Lookahead=        medalo ('medalo') -> s16
+[  51] State= 16 Lookahead=   INT_LITERAL ('2') -> s24
+[  52] State= 24 Lookahead=             + ('+') -> r83  (literal -> INT_LITERAL)
+[  53] State= 40 Lookahead=             + ('+') -> r74  (primary_expr -> literal)
+[  54] State= 37 Lookahead=             + ('+') -> r71  (unary_expr -> primary_expr)
+[  55] State= 36 Lookahead=             + ('+') -> r67  (multiplicative_expr -> unary_expr)
+[  56] State= 35 Lookahead=             + ('+') -> r63  (additive_expr -> multiplicative_expr)
+[  57] State= 34 Lookahead=             + ('+') -> s61
+[  58] State= 61 Lookahead=   INT_LITERAL ('3') -> s24
+[  59] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[  60] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[  61] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[  62] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[  63] State= 83 Lookahead=             ; (';') -> r61  (additive_expr -> additive_expr + multiplicative_expr)
+[  64] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[  65] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[  66] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[  67] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[  68] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[  69] State= 29 Lookahead=             ; (';') -> s52
+[  70] State= 52 Lookahead=         int32 ('int32') -> r16  (var_declaration -> type_specifier IDENTIFIER medalo expression ;)
+[  71] State=110 Lookahead=         int32 ('int32') -> r28  (statement -> var_declaration)
+[  72] State=112 Lookahead=         int32 ('int32') -> r26  (statement_list -> statement_list statement)
+[  73] State= 98 Lookahead=         int32 ('int32') -> s4
+[  74] State=  4 Lookahead=    IDENTIFIER ('step') -> r7  (type_specifier -> int32)
+[  75] State=109 Lookahead=    IDENTIFIER ('step') -> s129
+[  76] State=129 Lookahead=        medalo ('medalo') -> s16
+[  77] State= 16 Lookahead=   INT_LITERAL ('0') -> s24
+[  78] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[  79] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[  80] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[  81] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[  82] State= 35 Lookahead=             ; (';') -> r63  (additive_expr -> multiplicative_expr)
+[  83] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[  84] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[  85] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[  86] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[  87] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[  88] State= 29 Lookahead=             ; (';') -> s52
+[  89] State= 52 Lookahead=        jabtak ('jabtak') -> r16  (var_declaration -> type_specifier IDENTIFIER medalo expression ;)
+[  90] State=110 Lookahead=        jabtak ('jabtak') -> r28  (statement -> var_declaration)
+[  91] State=112 Lookahead=        jabtak ('jabtak') -> r26  (statement_list -> statement_list statement)
+[  92] State= 98 Lookahead=        jabtak ('jabtak') -> s101
+[  93] State=101 Lookahead=             ( ('(') -> s122
+[  94] State=122 Lookahead=    IDENTIFIER ('i') -> s28
+[  95] State= 28 Lookahead=            <= ('<=') -> r76  (variable -> IDENTIFIER)
+[  96] State= 38 Lookahead=            <= ('<=') -> r72  (primary_expr -> variable)
+[  97] State= 37 Lookahead=            <= ('<=') -> r71  (unary_expr -> primary_expr)
+[  98] State= 36 Lookahead=            <= ('<=') -> r67  (multiplicative_expr -> unary_expr)
+[  99] State= 35 Lookahead=            <= ('<=') -> r63  (additive_expr -> multiplicative_expr)
+[ 100] State= 34 Lookahead=            <= ('<=') -> r60  (relational_expr -> additive_expr)
+[ 101] State= 33 Lookahead=            <= ('<=') -> s58
+[ 102] State= 58 Lookahead=   INT_LITERAL ('5') -> s24
+[ 103] State= 24 Lookahead=             ) (')') -> r83  (literal -> INT_LITERAL)
+[ 104] State= 40 Lookahead=             ) (')') -> r74  (primary_expr -> literal)
+[ 105] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 106] State= 36 Lookahead=             ) (')') -> r67  (multiplicative_expr -> unary_expr)
+[ 107] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 108] State= 80 Lookahead=             ) (')') -> r57  (relational_expr -> relational_expr <= additive_expr)
+[ 109] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 110] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 111] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 112] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 113] State=132 Lookahead=             ) (')') -> s139
+[ 114] State=139 Lookahead=          shro ('shro') -> s144
+[ 115] State=144 Lookahead=    IDENTIFIER ('step') -> r27  (statement_list -> ε)
+[ 116] State=148 Lookahead=    IDENTIFIER ('step') -> s28
+[ 117] State= 28 Lookahead=        medalo ('medalo') -> r76  (variable -> IDENTIFIER)
+[ 118] State=121 Lookahead=        medalo ('medalo') -> s131
+[ 119] State=131 Lookahead=             ( ('(') -> s23
+[ 120] State= 23 Lookahead=    IDENTIFIER ('i') -> s28
+[ 121] State= 28 Lookahead=             * ('*') -> r76  (variable -> IDENTIFIER)
+[ 122] State= 38 Lookahead=             * ('*') -> r72  (primary_expr -> variable)
+[ 123] State= 37 Lookahead=             * ('*') -> r71  (unary_expr -> primary_expr)
+[ 124] State= 36 Lookahead=             * ('*') -> r67  (multiplicative_expr -> unary_expr)
+[ 125] State= 35 Lookahead=             * ('*') -> s63
+[ 126] State= 63 Lookahead=   INT_LITERAL ('2') -> s24
+[ 127] State= 24 Lookahead=             ) (')') -> r83  (literal -> INT_LITERAL)
+[ 128] State= 40 Lookahead=             ) (')') -> r74  (primary_expr -> literal)
+[ 129] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 130] State= 85 Lookahead=             ) (')') -> r64  (multiplicative_expr -> multiplicative_expr * unary_expr)
+[ 131] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 132] State= 34 Lookahead=             ) (')') -> r60  (relational_expr -> additive_expr)
+[ 133] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 134] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 135] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 136] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 137] State= 49 Lookahead=             ) (')') -> s70
+[ 138] State= 70 Lookahead=             + ('+') -> r75  (primary_expr -> ( expression ))
+[ 139] State= 37 Lookahead=             + ('+') -> r71  (unary_expr -> primary_expr)
+[ 140] State= 36 Lookahead=             + ('+') -> r67  (multiplicative_expr -> unary_expr)
+[ 141] State= 35 Lookahead=             + ('+') -> r63  (additive_expr -> multiplicative_expr)
+[ 142] State= 34 Lookahead=             + ('+') -> s61
+[ 143] State= 61 Lookahead=    IDENTIFIER ('bonus') -> s28
+[ 144] State= 28 Lookahead=             ; (';') -> r76  (variable -> IDENTIFIER)
+[ 145] State= 38 Lookahead=             ; (';') -> r72  (primary_expr -> variable)
+[ 146] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[ 147] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[ 148] State= 83 Lookahead=             ; (';') -> r61  (additive_expr -> additive_expr + multiplicative_expr)
+[ 149] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[ 150] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[ 151] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[ 152] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[ 153] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[ 154] State=138 Lookahead=             ; (';') -> s143
+[ 155] State=143 Lookahead=    IDENTIFIER ('sum') -> r37  (assignment_statement -> variable medalo expression ;)
+[ 156] State=113 Lookahead=    IDENTIFIER ('sum') -> r29  (statement -> assignment_statement)
+[ 157] State=112 Lookahead=    IDENTIFIER ('sum') -> r26  (statement_list -> statement_list statement)
+[ 158] State=148 Lookahead=    IDENTIFIER ('sum') -> s28
+[ 159] State= 28 Lookahead=        medalo ('medalo') -> r76  (variable -> IDENTIFIER)
+[ 160] State=121 Lookahead=        medalo ('medalo') -> s131
+[ 161] State=131 Lookahead=    IDENTIFIER ('sum') -> s28
+[ 162] State= 28 Lookahead=             + ('+') -> r76  (variable -> IDENTIFIER)
+[ 163] State= 38 Lookahead=             + ('+') -> r72  (primary_expr -> variable)
+[ 164] State= 37 Lookahead=             + ('+') -> r71  (unary_expr -> primary_expr)
+[ 165] State= 36 Lookahead=             + ('+') -> r67  (multiplicative_expr -> unary_expr)
+[ 166] State= 35 Lookahead=             + ('+') -> r63  (additive_expr -> multiplicative_expr)
+[ 167] State= 34 Lookahead=             + ('+') -> s61
+[ 168] State= 61 Lookahead=    IDENTIFIER ('step') -> s28
+[ 169] State= 28 Lookahead=             ; (';') -> r76  (variable -> IDENTIFIER)
+[ 170] State= 38 Lookahead=             ; (';') -> r72  (primary_expr -> variable)
+[ 171] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[ 172] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[ 173] State= 83 Lookahead=             ; (';') -> r61  (additive_expr -> additive_expr + multiplicative_expr)
+[ 174] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[ 175] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[ 176] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[ 177] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[ 178] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[ 179] State=138 Lookahead=             ; (';') -> s143
+[ 180] State=143 Lookahead=    IDENTIFIER ('i') -> r37  (assignment_statement -> variable medalo expression ;)
+[ 181] State=113 Lookahead=    IDENTIFIER ('i') -> r29  (statement -> assignment_statement)
+[ 182] State=112 Lookahead=    IDENTIFIER ('i') -> r26  (statement_list -> statement_list statement)
+[ 183] State=148 Lookahead=    IDENTIFIER ('i') -> s28
+[ 184] State= 28 Lookahead=        medalo ('medalo') -> r76  (variable -> IDENTIFIER)
+[ 185] State=121 Lookahead=        medalo ('medalo') -> s131
+[ 186] State=131 Lookahead=    IDENTIFIER ('i') -> s28
+[ 187] State= 28 Lookahead=             + ('+') -> r76  (variable -> IDENTIFIER)
+[ 188] State= 38 Lookahead=             + ('+') -> r72  (primary_expr -> variable)
+[ 189] State= 37 Lookahead=             + ('+') -> r71  (unary_expr -> primary_expr)
+[ 190] State= 36 Lookahead=             + ('+') -> r67  (multiplicative_expr -> unary_expr)
+[ 191] State= 35 Lookahead=             + ('+') -> r63  (additive_expr -> multiplicative_expr)
+[ 192] State= 34 Lookahead=             + ('+') -> s61
+[ 193] State= 61 Lookahead=   INT_LITERAL ('1') -> s24
+[ 194] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[ 195] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[ 196] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[ 197] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[ 198] State= 83 Lookahead=             ; (';') -> r61  (additive_expr -> additive_expr + multiplicative_expr)
+[ 199] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[ 200] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[ 201] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[ 202] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[ 203] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[ 204] State=138 Lookahead=             ; (';') -> s143
+[ 205] State=143 Lookahead=        khatam ('khatam') -> r37  (assignment_statement -> variable medalo expression ;)
+[ 206] State=113 Lookahead=        khatam ('khatam') -> r29  (statement -> assignment_statement)
+[ 207] State=112 Lookahead=        khatam ('khatam') -> r26  (statement_list -> statement_list statement)
+[ 208] State=148 Lookahead=        khatam ('khatam') -> s150
+[ 209] State=150 Lookahead=          agar ('agar') -> r40  (iteration_statement -> jabtak ( expression ) shro statement_list khatam)
+[ 210] State=115 Lookahead=          agar ('agar') -> r31  (statement -> iteration_statement)
+[ 211] State=112 Lookahead=          agar ('agar') -> r26  (statement_list -> statement_list statement)
+[ 212] State= 98 Lookahead=          agar ('agar') -> s103
+[ 213] State=103 Lookahead=             ( ('(') -> s123
+[ 214] State=123 Lookahead=    IDENTIFIER ('sum') -> s28
+[ 215] State= 28 Lookahead=             > ('>') -> r76  (variable -> IDENTIFIER)
+[ 216] State= 38 Lookahead=             > ('>') -> r72  (primary_expr -> variable)
+[ 217] State= 37 Lookahead=             > ('>') -> r71  (unary_expr -> primary_expr)
+[ 218] State= 36 Lookahead=             > ('>') -> r67  (multiplicative_expr -> unary_expr)
+[ 219] State= 35 Lookahead=             > ('>') -> r63  (additive_expr -> multiplicative_expr)
+[ 220] State= 34 Lookahead=             > ('>') -> r60  (relational_expr -> additive_expr)
+[ 221] State= 33 Lookahead=             > ('>') -> s59
+[ 222] State= 59 Lookahead=   INT_LITERAL ('40') -> s24
+[ 223] State= 24 Lookahead=             ) (')') -> r83  (literal -> INT_LITERAL)
+[ 224] State= 40 Lookahead=             ) (')') -> r74  (primary_expr -> literal)
+[ 225] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 226] State= 36 Lookahead=             ) (')') -> r67  (multiplicative_expr -> unary_expr)
+[ 227] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 228] State= 81 Lookahead=             ) (')') -> r58  (relational_expr -> relational_expr > additive_expr)
+[ 229] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 230] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 231] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 232] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 233] State=133 Lookahead=             ) (')') -> s140
+[ 234] State=140 Lookahead=          shro ('shro') -> s145
+[ 235] State=145 Lookahead=        dikhao ('dikhao') -> r27  (statement_list -> ε)
+[ 236] State=149 Lookahead=        dikhao ('dikhao') -> s106
+[ 237] State=106 Lookahead=             ( ('(') -> s127
+[ 238] State=127 Lookahead=STRING_LITERAL ('"Sum:"') -> s27
+[ 239] State= 27 Lookahead=             ) (')') -> r86  (literal -> STRING_LITERAL)
+[ 240] State= 40 Lookahead=             ) (')') -> r74  (primary_expr -> literal)
+[ 241] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 242] State= 36 Lookahead=             ) (')') -> r67  (multiplicative_expr -> unary_expr)
+[ 243] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 244] State= 34 Lookahead=             ) (')') -> r60  (relational_expr -> additive_expr)
+[ 245] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 246] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 247] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 248] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 249] State=135 Lookahead=             ) (')') -> s141
+[ 250] State=141 Lookahead=             ; (';') -> s146
+[ 251] State=146 Lookahead=        dikhao ('dikhao') -> r44  (io_statement -> dikhao ( expression ) ;)
+[ 252] State=118 Lookahead=        dikhao ('dikhao') -> r34  (statement -> io_statement)
+[ 253] State=112 Lookahead=        dikhao ('dikhao') -> r26  (statement_list -> statement_list statement)
+[ 254] State=149 Lookahead=        dikhao ('dikhao') -> s106
+[ 255] State=106 Lookahead=             ( ('(') -> s127
+[ 256] State=127 Lookahead=    IDENTIFIER ('sum') -> s28
+[ 257] State= 28 Lookahead=             ) (')') -> r76  (variable -> IDENTIFIER)
+[ 258] State= 38 Lookahead=             ) (')') -> r72  (primary_expr -> variable)
+[ 259] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 260] State= 36 Lookahead=             ) (')') -> r67  (multiplicative_expr -> unary_expr)
+[ 261] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 262] State= 34 Lookahead=             ) (')') -> r60  (relational_expr -> additive_expr)
+[ 263] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 264] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 265] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 266] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 267] State=135 Lookahead=             ) (')') -> s141
+[ 268] State=141 Lookahead=             ; (';') -> s146
+[ 269] State=146 Lookahead=         magar ('magar') -> r44  (io_statement -> dikhao ( expression ) ;)
+[ 270] State=118 Lookahead=         magar ('magar') -> r34  (statement -> io_statement)
+[ 271] State=112 Lookahead=         magar ('magar') -> r26  (statement_list -> statement_list statement)
+[ 272] State=149 Lookahead=         magar ('magar') -> s152
+[ 273] State=152 Lookahead=        dikhao ('dikhao') -> r27  (statement_list -> ε)
+[ 274] State=153 Lookahead=        dikhao ('dikhao') -> s106
+[ 275] State=106 Lookahead=             ( ('(') -> s127
+[ 276] State=127 Lookahead=STRING_LITERAL ('"Small"') -> s27
+[ 277] State= 27 Lookahead=             ) (')') -> r86  (literal -> STRING_LITERAL)
+[ 278] State= 40 Lookahead=             ) (')') -> r74  (primary_expr -> literal)
+[ 279] State= 37 Lookahead=             ) (')') -> r71  (unary_expr -> primary_expr)
+[ 280] State= 36 Lookahead=             ) (')') -> r67  (multiplicative_expr -> unary_expr)
+[ 281] State= 35 Lookahead=             ) (')') -> r63  (additive_expr -> multiplicative_expr)
+[ 282] State= 34 Lookahead=             ) (')') -> r60  (relational_expr -> additive_expr)
+[ 283] State= 33 Lookahead=             ) (')') -> r55  (equality_expr -> relational_expr)
+[ 284] State= 32 Lookahead=             ) (')') -> r52  (logical_and_expr -> equality_expr)
+[ 285] State= 31 Lookahead=             ) (')') -> r50  (logical_or_expr -> logical_and_expr)
+[ 286] State= 30 Lookahead=             ) (')') -> r48  (expression -> logical_or_expr)
+[ 287] State=135 Lookahead=             ) (')') -> s141
+[ 288] State=141 Lookahead=             ; (';') -> s146
+[ 289] State=146 Lookahead=        khatam ('khatam') -> r44  (io_statement -> dikhao ( expression ) ;)
+[ 290] State=118 Lookahead=        khatam ('khatam') -> r34  (statement -> io_statement)
+[ 291] State=112 Lookahead=        khatam ('khatam') -> r26  (statement_list -> statement_list statement)
+[ 292] State=153 Lookahead=        khatam ('khatam') -> s154
+[ 293] State=154 Lookahead=         wapis ('wapis') -> r39  (selection_statement -> agar ( expression ) shro statement_list magar statement_list khatam)
+[ 294] State=114 Lookahead=         wapis ('wapis') -> r30  (statement -> selection_statement)
+[ 295] State=112 Lookahead=         wapis ('wapis') -> r26  (statement_list -> statement_list statement)
+[ 296] State= 98 Lookahead=         wapis ('wapis') -> s105
+[ 297] State=105 Lookahead=   INT_LITERAL ('0') -> s24
+[ 298] State= 24 Lookahead=             ; (';') -> r83  (literal -> INT_LITERAL)
+[ 299] State= 40 Lookahead=             ; (';') -> r74  (primary_expr -> literal)
+[ 300] State= 37 Lookahead=             ; (';') -> r71  (unary_expr -> primary_expr)
+[ 301] State= 36 Lookahead=             ; (';') -> r67  (multiplicative_expr -> unary_expr)
+[ 302] State= 35 Lookahead=             ; (';') -> r63  (additive_expr -> multiplicative_expr)
+[ 303] State= 34 Lookahead=             ; (';') -> r60  (relational_expr -> additive_expr)
+[ 304] State= 33 Lookahead=             ; (';') -> r55  (equality_expr -> relational_expr)
+[ 305] State= 32 Lookahead=             ; (';') -> r52  (logical_and_expr -> equality_expr)
+[ 306] State= 31 Lookahead=             ; (';') -> r50  (logical_or_expr -> logical_and_expr)
+[ 307] State= 30 Lookahead=             ; (';') -> r48  (expression -> logical_or_expr)
+[ 308] State=126 Lookahead=             ; (';') -> s134
+[ 309] State=134 Lookahead=        khatam ('khatam') -> r42  (return_statement -> wapis expression ;)
+[ 310] State=117 Lookahead=        khatam ('khatam') -> r33  (statement -> return_statement)
+[ 311] State=112 Lookahead=        khatam ('khatam') -> r26  (statement_list -> statement_list statement)
+[ 312] State= 98 Lookahead=        khatam ('khatam') -> s102
+[ 313] State=102 Lookahead=             $ ('') -> r25  (compound_statement -> shro statement_list khatam)
+[ 314] State= 90 Lookahead=             $ ('') -> r17  (func_declaration -> type_specifier IDENTIFIER ( parameter_list ) compound_statement)
+[ 315] State= 14 Lookahead=             $ ('') -> r5  (declaration -> func_declaration)
+[ 316] State= 11 Lookahead=             $ ('') -> r2  (declaration_list -> declaration_list declaration)
+[ 317] State=  2 Lookahead=             $ ('') -> r1  (program -> declaration_list)
+[ 318] State=  1 Lookahead=             $ ('') -> acc
+[1;32m[Citu Compiler] Success: 'phase_outputs/program.citu' parsed (SLR-1) and semantically analyzed without errors.[0m

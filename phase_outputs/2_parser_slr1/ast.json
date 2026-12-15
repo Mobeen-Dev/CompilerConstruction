@@ -1,0 +1,244 @@
+{
+  "node": "ProgramAST",
+  "declarations": [
+    {
+      "node": "FuncDeclAST",
+      "name": "main",
+      "return_type": "int32",
+      "parameters": [
+      ],
+      "body":
+        {
+          "node": "CompoundStmtAST",
+          "statements": [
+            {
+              "node": "VarDeclAST",
+              "name": "i",
+              "type": "int32",
+              "is_array": false,
+              "array_size": 0,
+              "initializer":
+                {
+                  "node": "LiteralAST",
+                  "type": "int",
+                  "value": "1"
+                }
+            },
+            {
+              "node": "VarDeclAST",
+              "name": "sum",
+              "type": "int32",
+              "is_array": false,
+              "array_size": 0,
+              "initializer":
+                {
+                  "node": "LiteralAST",
+                  "type": "int",
+                  "value": "0"
+                }
+            },
+            {
+              "node": "VarDeclAST",
+              "name": "bonus",
+              "type": "int32",
+              "is_array": false,
+              "array_size": 0,
+              "initializer":
+                {
+                  "node": "BinaryExprAST",
+                  "op": "+",
+                  "left":
+                    {
+                      "node": "LiteralAST",
+                      "type": "int",
+                      "value": "2"
+                    },
+                  "right":
+                    {
+                      "node": "LiteralAST",
+                      "type": "int",
+                      "value": "3"
+                    }
+                }
+            },
+            {
+              "node": "VarDeclAST",
+              "name": "step",
+              "type": "int32",
+              "is_array": false,
+              "array_size": 0,
+              "initializer":
+                {
+                  "node": "LiteralAST",
+                  "type": "int",
+                  "value": "0"
+                }
+            },
+            {
+              "node": "WhileStmtAST",
+              "condition":
+                {
+                  "node": "BinaryExprAST",
+                  "op": "<=",
+                  "left":
+                    {
+                      "node": "VarRefAST",
+                      "name": "i"
+                    },
+                  "right":
+                    {
+                      "node": "LiteralAST",
+                      "type": "int",
+                      "value": "5"
+                    }
+                },
+              "body": [
+                {
+                  "node": "AssignStmtAST",
+                  "target":
+                    {
+                      "node": "VarRefAST",
+                      "name": "step"
+                    },
+                  "expression":
+                    {
+                      "node": "BinaryExprAST",
+                      "op": "+",
+                      "left":
+                        {
+                          "node": "BinaryExprAST",
+                          "op": "*",
+                          "left":
+                            {
+                              "node": "VarRefAST",
+                              "name": "i"
+                            },
+                          "right":
+                            {
+                              "node": "LiteralAST",
+                              "type": "int",
+                              "value": "2"
+                            }
+                        },
+                      "right":
+                        {
+                          "node": "VarRefAST",
+                          "name": "bonus"
+                        }
+                    }
+                },
+                {
+                  "node": "AssignStmtAST",
+                  "target":
+                    {
+                      "node": "VarRefAST",
+                      "name": "sum"
+                    },
+                  "expression":
+                    {
+                      "node": "BinaryExprAST",
+                      "op": "+",
+                      "left":
+                        {
+                          "node": "VarRefAST",
+                          "name": "sum"
+                        },
+                      "right":
+                        {
+                          "node": "VarRefAST",
+                          "name": "step"
+                        }
+                    }
+                },
+                {
+                  "node": "AssignStmtAST",
+                  "target":
+                    {
+                      "node": "VarRefAST",
+                      "name": "i"
+                    },
+                  "expression":
+                    {
+                      "node": "BinaryExprAST",
+                      "op": "+",
+                      "left":
+                        {
+                          "node": "VarRefAST",
+                          "name": "i"
+                        },
+                      "right":
+                        {
+                          "node": "LiteralAST",
+                          "type": "int",
+                          "value": "1"
+                        }
+                    }
+                }
+              ]
+            },
+            {
+              "node": "IfStmtAST",
+              "condition":
+                {
+                  "node": "BinaryExprAST",
+                  "op": ">",
+                  "left":
+                    {
+                      "node": "VarRefAST",
+                      "name": "sum"
+                    },
+                  "right":
+                    {
+                      "node": "LiteralAST",
+                      "type": "int",
+                      "value": "40"
+                    }
+                },
+              "then_branch": [
+                {
+                  "node": "IOStmtAST",
+                  "action": "dikhao",
+                  "target":
+                    {
+                      "node": "LiteralAST",
+                      "type": "string",
+                      "value": "Sum:"
+                    }
+                },
+                {
+                  "node": "IOStmtAST",
+                  "action": "dikhao",
+                  "target":
+                    {
+                      "node": "VarRefAST",
+                      "name": "sum"
+                    }
+                }
+              ],
+              "else_branch": [
+                {
+                  "node": "IOStmtAST",
+                  "action": "dikhao",
+                  "target":
+                    {
+                      "node": "LiteralAST",
+                      "type": "string",
+                      "value": "Small"
+                    }
+                }
+              ]
+            },
+            {
+              "node": "ReturnStmtAST",
+              "value":
+                {
+                  "node": "LiteralAST",
+                  "type": "int",
+                  "value": "0"
+                }
+            }
+          ]
+        }
+    }
+  ]
+}

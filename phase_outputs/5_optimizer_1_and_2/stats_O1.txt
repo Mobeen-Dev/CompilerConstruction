@@ -1,0 +1,2 @@
+[Citu Optimizer O1] TAC: 32 -> 28 instructions (passes=4 | O1: folded=1, algebraic=1, cse=0, prop=1, coalesced=3, dead=1, jumps=0 | O2: g_const=0, g_dce=0, licm=0, j_thread=0)
+[Citu CodeGen 2] Optimized TAC IR written to: phase_outputs/5_optimizer_1_and_2/program_O1.opt.tac

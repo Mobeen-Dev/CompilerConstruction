@@ -1,0 +1,51 @@
+ProgramAST (1 declarations)
+  FuncDecl: int32 main()
+    Block (shro ... khatam) [7 statements]
+      VarDecl: int32 i medalo
+        Literal (int): 1
+      VarDecl: int32 sum medalo
+        Literal (int): 0
+      VarDecl: int32 bonus medalo
+        BinaryExpr '+'
+          Literal (int): 2
+          Literal (int): 3
+      VarDecl: int32 step medalo
+        Literal (int): 0
+      WhileStmt (jabtak)
+        Condition:
+          BinaryExpr '<='
+            VarRef: i
+            Literal (int): 5
+        Body:
+          AssignStmt (medalo)
+            VarRef: step
+            BinaryExpr '+'
+              BinaryExpr '*'
+                VarRef: i
+                Literal (int): 2
+              VarRef: bonus
+          AssignStmt (medalo)
+            VarRef: sum
+            BinaryExpr '+'
+              VarRef: sum
+              VarRef: step
+          AssignStmt (medalo)
+            VarRef: i
+            BinaryExpr '+'
+              VarRef: i
+              Literal (int): 1
+      IfStmt (agar)
+        Condition:
+          BinaryExpr '>'
+            VarRef: sum
+            Literal (int): 40
+        Then Branch:
+          IOStmt: dikhao
+            Literal (string): Sum:
+          IOStmt: dikhao
+            VarRef: sum
+        Else Branch (magar):
+          IOStmt: dikhao
+            Literal (string): Small
+      ReturnStmt (wapis)
+        Literal (int): 0
